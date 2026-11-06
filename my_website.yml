@@ -1,0 +1,20 @@
+---
+    - hosts: webservers
+      become: yes
+      tasks:
+        - name: Create a Dockerfile
+          copy: 
+            dest: '/home/devasc/labs/ansible/web_s227302443/Dockerfile' 
+            content: | 
+              FROM nginx:alpine 
+              COPY ./index.html /usr/share/nginx/html/index.html 
+              EXPOSE 80 
+            mode: '0644' 
+        - name: Build a Docker image 
+          command: docker build -t web_s227302443 /home/devasc/labs/ansible/web_s227302443
+        - name: Remove old container if present
+          command: docker rm -f hello
+          ignore_errors: yes
+        - name: Run Docker container 
+          command: docker run -t -d -p 8085:80 --name hello web_s227302443
+          
